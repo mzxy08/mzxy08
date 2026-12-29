@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>学习笔记 · C 语言 / 微积分 / 日语</title>
+<style>
+  :root {
+    --bg: #f7f6f2;
+    --bg-soft: #efede7;
+    --surface: #ffffff;
+    --surface-2: #fbfaf7;
+    --text: #22252b;
+    --text-muted: #6b707c;
+    --text-faint: #969ba6;
+    --border: #e5e2da;
+    --border-strong: #d5d1c7;
+    --shadow: 0 1px 2px rgba(28, 32, 40, .04), 0 8px 24px rgba(28, 32, 40, .05);
+    --shadow-hover: 0 4px 10px rgba(28, 32, 40, .06), 0 16px 36px rgba(28, 32, 40, .09);
+    --code-bg: #1b2130;
+    --code-text: #e6ebf5;
+    --c: #2563eb;
+    --c-soft: #eaf1ff;
+    --m: #7c3aed;
+    --m-soft: #f2ecff;
+    --j: #e11d48;
+    --j-soft: #fff0f3;
+    --radius: 14px;
+    --mono: "JetBrains Mono", "Cascadia Code", Consolas, "SFMono-Regular", Menlo, monospace;
+    --sans: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", "Noto Sans CJK SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  [data-theme="dark"] {
+    --bg: #13161c;
+    --bg-soft: #1a1e26;
+    --surface: #1c2029;
+    --surface-2: #212630;
+    --text: #e8ebf2;
+    --text-muted: #a2a9b8;
+    --text-faint: #767e8f;
+    --border: #2c323e;
+    --border-strong: #3a4250;
+    --shadow: 0 1px 2px rgba(0,0,0,.2), 0 8px 24px rgba(0,0,0,.25);
+    --shadow-hover: 0 4px 10px rgba(0,0,0,.25), 0 16px 36px rgba(0,0,0,.35);
+    --code-bg: #0f131b;
+    --c: #60a5fa;
+    --c-soft: #172a45;
+    --m: #a78bfa;
+    --m-soft: #2a2142;
+    --j: #fb7185;
+    --j-soft: #3a1f2a;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input { font-family: inherit; }
+  button { cursor: pointer; }
+  math { font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", Georgia, serif; font-size: 1.08em; }
+  mfrac { padding: 0 .18em; }
+
+  /* 顶栏 */
+  .topbar {
+    position: sticky; top: 0; z-index: 50;
+    height: 66px;
+    display: flex; align-items: center; gap: 20px;
+    padding: 0 28px;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+  }
+  .brand { display: flex; align-items: center; gap: 11px; text-decoration: none; color: var(--text); flex-shrink: 0; }
+  .brand-mark {
+    width: 34px; height: 34px; border-radius: 10px;
+    display: grid; place-items: center;
+    background: linear-gradient(135deg, var(--c), var(--m) 55%, var(--j));
+    color: #fff; font-weight: 800; font-size: 16px;
+    box-shadow: 0 4px 12px rgba(37,99,235,.25);
+  }
+  .brand-name { font-weight: 750; font-size: 17px; letter-spacing: -.2px; }
+  .brand-sub { display: block; font-size: 11px; font-weight: 500; color: var(--text-faint); line-height: 1.2; letter-spacing: .3px; }
+  .search-wrap { position: relative; flex: 1; max-width: 420px; margin-left: auto; }
+  .search-wrap svg { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--text-faint); }
+  .search {
+    width: 100%; height: 38px; padding: 0 62px 0 38px;
+    border: 1px solid var(--border); border-radius: 10px;
+    background: var(--surface); color: var(--text);
+    font-size: 13.5px; outline: none; transition: border-color .15s, box-shadow .15s;
+  }
+  .search:focus { border-color: var(--c); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 14%, transparent); }
+  .search::placeholder { color: var(--text-faint); }
+  .kbd {
+    position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+    font: 11px var(--mono); color: var(--text-faint);
+    border: 1px solid var(--border); border-radius: 5px; padding: 1px 6px;
+    background: var(--surface-2); pointer-events: none;
+  }
+  .icon-btn {
+    width: 38px; height: 38px; flex-shrink: 0;
+    border: 1px solid var(--border); border-radius: 10px;
+    background: var(--surface); color: var(--text-muted);
+    display: grid; place-items: center; transition: .15s;
+  }
+  .icon-btn:hover { color: var(--text); border-color: var(--border-strong); }
+
+  /* 布局 */
+  .shell { display: flex; min-height: calc(100vh - 66px); }
+  .sidebar {
+    width: 250px; flex-shrink: 0;
+    padding: 26px 16px 26px 22px;
+    border-right: 1px solid var(--border);
+    position: sticky; top: 66px; height: calc(100vh - 66px);
+    overflow-y: auto;
+  }
+  .side-label { font-size: 11px; font-weight: 700; letter-spacing: 1.2px; color: var(--text-faint); padding: 0 10px; margin-bottom: 10px; }
+  .nav-item {
+    width: 100%; display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px; margin-bottom: 4px;
+    border: 0; border-radius: 10px; background: transparent;
+    color: var(--text-muted); text-align: left; font-size: 14px; font-weight: 550;
+    transition: background .15s, color .15s;
+  }
+  .nav-item:hover { background: var(--bg-soft); color: var(--text); }
+  .nav-item.active { background: var(--surface); color: var(--text); box-shadow: var(--shadow); font-weight: 700; }
+  .nav-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+  .nav-count { margin-left: auto; font: 11px var(--mono); color: var(--text-faint); }
+  .subnav { padding: 2px 0 10px 30px; }
+  .subnav button {
+    display: flex; align-items: center; gap: 8px; width: 100%;
+    padding: 6px 10px; border: 0; border-radius: 8px; background: transparent;
+    color: var(--text-muted); font-size: 13px; text-align: left;
+  }
+  .subnav button:hover { color: var(--text); background: var(--bg-soft); }
+  .subnav button.active { color: var(--accent); font-weight: 700; background: color-mix(in srgb, var(--accent) 9%, transparent); }
+  .subnav .bar { width: 3px; height: 12px; border-radius: 2px; background: currentColor; opacity: .7; }
+  .subnav .n { margin-left: auto; font: 11px var(--mono); color: var(--text-faint); }
+
+  .progress-card {
+    margin-top: 24px; padding: 14px;
+    border: 1px solid var(--border); border-radius: 12px; background: var(--surface);
+  }
+  .progress-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 12.5px; color: var(--text-muted); }
+  .progress-head strong { font: 700 15px var(--mono); color: var(--text); }
+  .progress-track { height: 6px; border-radius: 99px; background: var(--bg-soft); overflow: hidden; margin-top: 10px; }
+  .progress-fill { height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, var(--c), var(--m), var(--j)); transition: width .35s ease; }
+  .progress-hint { margin-top: 8px; font-size: 11.5px; color: var(--text-faint); }
+
+  /* 主内容 */
+  .main { flex: 1; min-width: 0; padding: 30px 40px 80px; }
+  .inner { max-width: 980px; margin: 0 auto; }
+  .hero {
+    display: flex; align-items: flex-end; justify-content: space-between; gap: 20px;
+    padding-bottom: 22px; border-bottom: 1px solid var(--border); margin-bottom: 22px;
+  }
+  .crumb { font-size: 12px; color: var(--text-faint); letter-spacing: .3px; margin-bottom: 6px; }
+  .hero h1 { margin: 0; font-size: 28px; letter-spacing: -.5px; line-height: 1.3; }
+  .hero p { margin: 6px 0 0; color: var(--text-muted); font-size: 14px; }
+  .hero-stat { font: 12px var(--mono); color: var(--text-faint); white-space: nowrap; padding-bottom: 4px; }
+
+  .toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 22px; }
+  .tab {
+    padding: 7px 15px; border-radius: 99px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--text-muted); font-size: 13px; font-weight: 600;
+    transition: .15s;
+  }
+  .tab:hover { color: var(--text); border-color: var(--border-strong); }
+  .tab.active { color: #fff; background: var(--accent); border-color: var(--accent); }
+  .toolbar .spacer { flex: 1; }
+  .sort-select {
+    height: 34px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--text-muted); font-size: 12.5px; outline: none;
+  }
+
+  .cards { display: grid; gap: 18px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 20px 22px; transition: box-shadow .2s, transform .2s, border-color .2s;
+  }
+  .card:hover { box-shadow: var(--shadow-hover); transform: translateY(-1px); border-color: var(--border-strong); }
+  .card.done { opacity: .72; }
+  .card-head { display: flex; align-items: flex-start; gap: 12px; }
+  .type-badge {
+    flex-shrink: 0; font-size: 11px; font-weight: 750; letter-spacing: .4px;
+    padding: 3px 9px; border-radius: 6px; margin-top: 2px;
+  }
+  .type-code { background: var(--c-soft); color: var(--c); }
+  .type-formula { background: var(--m-soft); color: var(--m); }
+  .type-knowledge { background: var(--j-soft); color: var(--j); }
+  .card-title { margin: 0; font-size: 16.5px; font-weight: 720; letter-spacing: -.2px; }
+  .card-summary { margin: 4px 0 0; font-size: 13.5px; color: var(--text-muted); }
+  .master-btn {
+    margin-left: auto; flex-shrink: 0; display: flex; align-items: center; gap: 5px;
+    padding: 5px 10px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--surface-2); color: var(--text-faint); font-size: 11.5px; font-weight: 600;
+    transition: .15s;
+  }
+  .master-btn:hover { color: var(--text); border-color: var(--border-strong); }
+  .master-btn.on { color: #16a34a; border-color: color-mix(in srgb, #16a34a 35%, transparent); background: color-mix(in srgb, #16a34a 9%, transparent); }
+  .tags { display: flex; gap: 6px; flex-wrap: wrap; margin: 12px 0 0; }
+  .tag { font: 11px var(--mono); color: var(--text-faint); background: var(--bg-soft); padding: 2px 8px; border-radius: 5px; }
+
+  .card-body { margin-top: 14px; }
+  .code-block { position: relative; border-radius: 10px; overflow: hidden; background: var(--code-bg); border: 1px solid rgba(255,255,255,.06); }
+  .code-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 7px 13px; background: rgba(255,255,255,.035); border-bottom: 1px solid rgba(255,255,255,.06);
+    font: 11px var(--mono); color: #8b98b0;
+  }
+  .copy-btn { border: 1px solid rgba(255,255,255,.14); background: transparent; color: #a9b5cc; border-radius: 6px; padding: 2px 9px; font-size: 11px; transition: .15s; }
+  .copy-btn:hover { color: #fff; border-color: rgba(255,255,255,.4); }
+  pre { margin: 0; padding: 14px 16px; overflow-x: auto; font: 12.8px/1.72 var(--mono); color: var(--code-text); tab-size: 4; }
+  .tok-com { color: #6b7c99; font-style: italic; }
+  .tok-str { color: #a5e3a1; }
+  .tok-key { color: #8ab4ff; font-weight: 600; }
+  .tok-num { color: #f9b86b; }
+  .tok-fn { color: #e5c07b; }
+  .tok-macro { color: #d685e8; }
+
+  .formula-box {
+    padding: 18px 20px; border-radius: 10px;
+    background: var(--surface-2); border: 1px solid var(--border);
+    overflow-x: auto; text-align: center; color: var(--text);
+  }
+  .formula-box math { font-size: 1.18em; }
+  .formula-box + .formula-explain { margin-top: 12px; }
+  .formula-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+  .formula-cell { padding: 12px 14px; border-radius: 9px; background: var(--surface-2); border: 1px solid var(--border); }
+  .formula-cell .lbl { font-size: 11.5px; color: var(--text-faint); font-weight: 650; margin-bottom: 4px; }
+  .formula-cell math, .formula-cell .inline-code { font-size: 1.02em; }
+  .inline-code { font: .92em var(--mono); background: var(--bg-soft); padding: 1px 5px; border-radius: 4px; color: var(--text); }
+
+  .pattern { border-left: 3px solid var(--j); padding: 10px 0 10px 14px; margin-bottom: 12px; }
+  .pattern:last-child { margin-bottom: 0; }
+  .pattern-title { font-size: 13px; font-weight: 700; color: var(--j); }
+  .pattern-formula { font-size: 15px; font-weight: 650; margin: 4px 0; letter-spacing: .2px; }
+  .pattern-example { font-size: 13px; color: var(--text-muted); }
+  .pattern-example em { font-style: normal; color: var(--text); font-weight: 600; }
+
+  .points { margin: 0; padding: 0; list-style: none; display: grid; gap: 9px; }
+  .points li { position: relative; padding-left: 20px; font-size: 13.8px; color: var(--text); }
+  .points li::before { content: ""; position: absolute; left: 4px; top: 10px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); opacity: .75; }
+  .points li b { font-weight: 700; }
+  .note-tip {
+    margin-top: 14px; padding: 10px 13px; border-radius: 8px;
+    background: var(--bg-soft); border-left: 3px solid var(--accent);
+    font-size: 12.8px; color: var(--text-muted);
+  }
+  .note-tip b { color: var(--text); }
+
+  .empty { text-align: center; padding: 70px 20px; color: var(--text-faint); }
+  .empty h3 { margin: 12px 0 4px; color: var(--text-muted); font-size: 16px; }
+  .footer { max-width: 980px; margin: 44px auto 0; padding-top: 20px; border-top: 1px solid var(--border); font-size: 12px; color: var(--text-faint); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  .to-top { position: fixed; right: 22px; bottom: 22px; width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface); color: var(--text-muted); box-shadow: var(--shadow); display: none; place-items: center; z-index: 40; }
+  .to-top.show { display: grid; }
+
+  @media (max-width: 900px) {
+    .topbar { padding: 0 16px; gap: 10px; }
+    .brand-sub { display: none; }
+    .shell { flex-direction: column; }
+    .sidebar { width: 100%; height: auto; position: static; padding: 12px 16px; border-right: 0; border-bottom: 1px solid var(--border); }
+    .side-label, .subnav, .progress-card { display: none; }
+    .nav-item { display: inline-flex; width: auto; margin: 0 6px 0 0; }
+    .main { padding: 22px 16px 60px; }
+    .hero h1 { font-size: 23px; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#top" onclick="event.preventDefault(); window.scrollTo({top:0,behavior:'smooth'})">
+    <span class="brand-mark">N</span>
+    <span><span class="brand-name">学习笔记</span><span class="brand-sub">C · CALCULUS · 日本語</span></span>
+  </a>
+  <div class="search-wrap">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="search" class="search" type="search" placeholder="搜索标题、代码、公式或知识点…" autocomplete="off" />
+    <span class="kbd">/</span>
+  </div>
+  <button id="themeBtn" class="icon-btn" title="切换深浅主题" aria-label="切换主题">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+  </button>
+</header>
+
+<div class="shell" id="top">
+  <aside class="sidebar">
+    <div class="side-label">学习板块</div>
+    <nav id="sectionNav"></nav>
+    <div class="progress-card">
+      <div class="progress-head"><span>掌握进度</span><strong id="progressText">0 / 0</strong></div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="progress-hint">点击笔记右上角「标记掌握」记录进度，保存在本机浏览器。</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="inner">
+      <div class="hero">
+        <div>
+          <div class="crumb" id="crumb">学习笔记 / 全部</div>
+          <h1 id="heroTitle">全部笔记</h1>
+          <p id="heroDesc">C 语言、微积分、日语三大板块，代码 · 公式 · 知识点一站式整理。</p>
+        </div>
+        <div class="hero-stat" id="heroStat"></div>
+      </div>
+      <div class="toolbar">
+        <div id="typeTabs" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+        <span class="spacer"></span>
+        <select id="sortSelect" class="sort-select" aria-label="排序方式">
+          <option value="default">默认排序</option>
+          <option value="unlearned">未掌握优先</option>
+        </select>
+      </div>
+      <div class="cards" id="cards"></div>
+      <footer class="footer">
+        <span>学习笔记站 · 静态单页版，内容可按需增删</span>
+        <span>快捷键：<code>/</code> 搜索 · <code>Esc</code> 清空</span>
+      </footer>
+    </div>
+  </main>
+</div>
+
+<button class="to-top" id="toTop" title="回到顶部" aria-label="回到顶部">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 14 6-6 6 6"/></svg>
+</button>
+
+<script>
+/* ===================== 笔记数据 ===================== */
+const SECTIONS = {
+  all: { name: '全部笔记', color: '#2563eb', desc: 'C 语言、微积分、日语三大板块，代码 · 公式 · 知识点一站式整理。' },
+  c:   { name: 'C 语言',  short: 'C', color: '#2563eb', desc: '指针与内存、算法实现、位运算与结构体布局——写更可靠、更贴近底层的 C 代码。' },
+  m:   { name: '微积分',  short: '∫', color: '#7c3aed', desc: '极限、导数、积分、级数与多元微积分：公式推导 + 数值计算代码。' },
+  j:   { name: '日语',    short: 'あ', color: '#e11d48', desc: '五十音、助词、动词变形与敬语：句型公式 + 知识点 + 文本处理代码。' }
+};
+const TYPES = { code: '代码', formula: '公式', knowledge: '知识点' };
+
+const NOTES = [
+  /* ---------------- C 语言 · 代码 ---------------- */
+  {
+    id: 'c-qsort', section: 'c', type: 'code', title: '快速排序（Hoare 分区）',
+    summary: '平均 O(n log n) 的原地排序，理解分区边界与递归终止条件。',
+    tags: ['排序', '递归', '分治'],
+    code: `void swap(int *a, int *b) { int t = *a; *a = *b; *b = t; }
+
+int partition(int arr[], int lo, int hi) {
+    int pivot = arr[lo + (hi - lo) / 2];   // 取中点避免有序数组退化
+    int i = lo - 1, j = hi + 1;
+    while (1) {
+        do { i++; } while (arr[i] < pivot);
+        do { j--; } while (arr[j] > pivot);
+        if (i >= j) return j;              // 返回左半区右边界
+        swap(&arr[i], &arr[j]);
+    }
+}
+
+void quicksort(int arr[], int lo, int hi) {
+    if (lo >= hi) return;                  // 递归出口
+    int p = partition(arr, lo, hi);
+    quicksort(arr, lo, p);
+    quicksort(arr, p + 1, hi);
+}`,
+    points: ['<b>分区不变量</b>：j 左侧元素 ≤ pivot，j 右侧元素 ≥ pivot，递归区间为 [lo, p] 与 [p+1, hi]。', '<b>避免栈溢出</b>：对较小区间先递归、较大区间用循环处理，可将栈深度限制在 O(log n)。', '<b>中点取枢轴</b>：对已排序或逆序数组仍保持平衡划分。'],
+    tip: 'do-while 保证指针至少移动一次；若写成 while 且 i/j 初始化不当，容易越界访问 arr[-1]。'
+  },
+  {
+    id: 'c-list', section: 'c', type: 'code', title: '单链表反转（三指针迭代法）',
+    summary: 'O(n) 时间、O(1) 空间，掌握 prev / cur / next 的推进顺序。',
+    tags: ['链表', '指针', '数据结构'],
+    code: `typedef struct Node {
+    int data;
+    struct Node *next;
+} Node;
+
+Node *reverse_list(Node *head) {
+    Node *prev = NULL;
+    Node *cur  = head;
+    while (cur != NULL) {
+        Node *next = cur->next;   // 1. 先保存后继
+        cur->next  = prev;        // 2. 反转当前边
+        prev       = cur;         // 3. prev 前进
+        cur        = next;        // 4. cur 前进
+    }
+    return prev;                  // 新表头
+}`,
+    points: ['<b>顺序不能颠倒</b>：必须先用 next 保存 cur->next，否则改向之后链表后半段丢失。', '<b>循环不变式</b>：prev 是已反转部分的头，cur 是待反转部分的头。', '<b>空表 / 单节点</b>：循环体不执行或执行一次，均正确返回 prev。'],
+    tip: '递归写法虽简洁，但节点数很大时可能爆栈；工程上优先迭代写法。'
+  },
+  {
+    id: 'c-file', section: 'c', type: 'code', title: '二进制文件安全拷贝',
+    summary: '使用 fread / fwrite 的返回值判断实际读写字节数，正确处理短读写与错误。',
+    tags: ['文件 I/O', '错误处理'],
+    code: `#include <stdio.h>
+
+int copy_file(const char *src, const char *dst) {
+    FILE *in = fopen(src, "rb");
+    if (!in) return -1;
+    FILE *out = fopen(dst, "wb");
+    if (!out) { fclose(in); return -2; }
+
+    unsigned char buf[4096];
+    size_t n;
+    while ((n = fread(buf, 1, sizeof buf, in)) > 0) {
+        if (fwrite(buf, 1, n, out) != n) {   // 检查短写
+            fclose(in); fclose(out); return -3;
+        }
+    }
+    int ok = !ferror(in);                     // 区分 EOF 与读取错误
+    fclose(in);
+    if (fclose(out) != 0) ok = 0;             // 缓冲区刷新可能失败
+    return ok ? 0 : -4;
+}`,
+    points: ['<b>不要用 feof() 作循环条件</b>：feof 只有在一次读失败后才置位，会导致多处理一轮。', '<b>fwrite 的返回值</b>是成功写入的「元素个数」，必须与请求数量逐一比对。', '<b>fclose 也要检查</b>：带缓冲的写可能在关闭时才真正落盘。'],
+    tip: '文本模式在 Windows 下会做 \\n ↔ \\r\\n 转换，处理二进制数据必须使用 "rb" / "wb"。'
+  },
+  {
+    id: 'c-array', section: 'c', type: 'code', title: '动态数组封装（malloc / realloc）',
+    summary: '使用容量倍增策略实现可增长整型数组，并避免 realloc 失败导致原指针丢失。',
+    tags: ['内存管理', '动态数组'],
+    code: `typedef struct { int *data; size_t len, cap; } Vec;
+
+int vec_push(Vec *v, int x) {
+    if (v->len == v->cap) {
+        size_t ncap = v->cap ? v->cap * 2 : 8;
+        int *p = realloc(v->data, ncap * sizeof *p);
+        if (!p) return 0;               // 失败时原数据仍然有效
+        v->data = p;
+        v->cap  = ncap;
+    }
+    v->data[v->len++] = x;
+    return 1;
+}
+
+void vec_free(Vec *v) { free(v->data); v->data = NULL; v->len = v->cap = 0; }`,
+    points: ['<b>临时指针接收 realloc</b>：直接写 v->data = realloc(...) 一旦失败会丢失原内存引用，造成泄漏。', '<b>容量倍增</b>：均摊时间复杂度 O(1)，避免每次 push 都整体搬移。', '<b>sizeof *p</b> 比写 sizeof(int) 更安全，类型改变时无需同步修改。'],
+    tip: 'realloc(p, 0) 的行为由实现定义，不要依赖它替代 free(p)。'
+  },
+
+  /* ---------------- C 语言 · 公式 ---------------- */
+  {
+    id: 'c-ptr-formula', section: 'c', type: 'formula', title: '指针与数组的地址换算',
+    summary: '理解下标访问的本质是「基址 + 偏移 × 元素大小」。',
+    tags: ['指针运算', '数组'],
+    formulaHtml: `<div class="formula-box">
+      <math display="block"><mo>&amp;</mo><mi>a</mi><mo>[</mo><mi>i</mi><mo>]</mo><mo>=</mo><mi>a</mi><mo>+</mo><mi>i</mi><mtext>　，　</mtext><mi>a</mi><mo>[</mo><mi>i</mi><mo>]</mo><mo>=</mo><mo>*</mo><mo>(</mo><mi>a</mi><mo>+</mo><mi>i</mi><mo>)</mo></math>
+    </div>
+    <div class="formula-box" style="margin-top:10px">
+      <math display="block"><mtext>地址</mtext><mo>(</mo><mo>&amp;</mo><mi>a</mi><mo>[</mo><mi>i</mi><mo>]</mo><mo>)</mo><mo>=</mo><mtext>基址</mtext><mo>+</mo><mi>i</mi><mo>×</mo><mi>sizeof</mi><mo>(</mo><mi>T</mi><mo>)</mo></math>
+    </div>`,
+    explain: ['<b>指针加减法按元素大小缩放</b>：p + 1 前进 sizeof(*p) 字节，而不是 1 字节；void* 不支持直接加减（标准 C）。', '数组名 a 在多数表达式中退化为指向首元素的常量指针，因此 <code class="inline-code">a++</code> 非法，而 <code class="inline-code">p++</code> 合法。', '对多维数组 <code class="inline-code">int m[R][C]</code>：<code class="inline-code">&amp;m[i][j] == (int*)m + i*C + j</code>。']
+  },
+  {
+    id: 'c-bit-formula', section: 'c', type: 'formula', title: '位运算常用表达式',
+    summary: '置位、清位、取位、翻转与 2 的幂判定，嵌入式与算法高频模板。',
+    tags: ['位运算', '掩码'],
+    formulaGrid: [
+      { lbl: '将第 n 位置 1', html: '<span class="inline-code">x |= (1u &lt;&lt; n)</span>' },
+      { lbl: '将第 n 位置 0', html: '<span class="inline-code">x &amp;= ~(1u &lt;&lt; n)</span>' },
+      { lbl: '取第 n 位', html: '<span class="inline-code">(x &gt;&gt; n) &amp; 1u</span>' },
+      { lbl: '翻转第 n 位', html: '<span class="inline-code">x ^= (1u &lt;&lt; n)</span>' },
+      { lbl: '保留低 n 位', html: '<span class="inline-code">x &amp; ((1u &lt;&lt; n) - 1u)</span>' },
+      { lbl: '判断 2 的幂（x>0）', html: '<span class="inline-code">(x &amp; (x - 1)) == 0</span>' },
+      { lbl: '交换两值（无临时变量）', html: '<span class="inline-code">a ^= b; b ^= a; a ^= b;</span>' },
+      { lbl: '统计置位个数', html: '<span class="inline-code">while(x){ x &amp;= x-1; ++c; }</span>' }
+    ]
+  },
+  {
+    id: 'c-align', section: 'c', type: 'formula', title: '结构体内存对齐计算',
+    summary: '按成员对齐要求推导偏移量与结构体总大小，解释 sizeof 为何大于字段之和。',
+    tags: ['内存布局', '结构体'],
+    formulaHtml: `<div class="formula-box">
+      <math display="block"><mi>offset</mi><mo>(</mo><msub><mi>f</mi><mi>k</mi></msub><mo>)</mo><mo>=</mo><mrow><mo>⌈</mo><mfrac><mrow><mtext>已用字节</mtext></mrow><mrow><mtext>align</mtext><mo>(</mo><msub><mi>f</mi><mi>k</mi></msub><mo>)</mo></mrow></mfrac><mo>⌉</mo></mrow><mo>×</mo><mtext>align</mtext><mo>(</mo><msub><mi>f</mi><mi>k</mi></msub><mo>)</mo></math>
+    </div>
+    <div class="formula-box" style="margin-top:10px">
+      <math display="block"><mi>sizeof</mi><mo>(</mo><mi>struct</mi><mo>)</mo><mo>=</mo><mrow><mo>⌈</mo><mfrac><mtext>末尾偏移</mtext><msub><mtext>max</mtext><mtext>align</mtext></msub></mfrac><mo>⌉</mo></mrow><mo>×</mo><msub><mtext>max</mtext><mtext>align</mtext></msub></math>
+    </div>`,
+    explain: ['每个成员的偏移量必须是其自身对齐值的整数倍；<code class="inline-code">_Alignof(T)</code>（C11）可查询类型对齐要求。', '结构体总大小必须是最大成员对齐值的整数倍，以保证数组元素连续存放时仍对齐。', '例：<code class="inline-code">struct { char a; int b; char c; }</code> 在常见 4 字节对齐下 sizeof 为 12；按 b、a、c 重排可降为 8。']
+  },
+
+  /* ---------------- C 语言 · 知识点 ---------------- */
+  {
+    id: 'c-ptr-arr', section: 'c', type: 'knowledge', title: '数组与指针的四个关键区别',
+    summary: '数组名不是指针变量，函数形参中的数组会退化为指针。',
+    tags: ['指针', '数组', '易错'],
+    points: [
+      '<b>可改性</b>：数组名是地址常量，不能赋值或自增；指针变量可重新指向。',
+      '<b>sizeof 结果</b>：<code class="inline-code">sizeof(arr)</code> 得到整个数组字节数；<code class="inline-code">sizeof(ptr)</code> 只得到指针大小（64 位为 8 字节）。',
+      '<b>函数传参</b>：<code class="inline-code">void f(int a[])</code> 等价于 <code class="inline-code">void f(int *a)</code>，数组长度信息丢失，需额外传 len。',
+      '<b>字符串字面量</b>：<code class="inline-code">char *p = "hi";</code> 指向只读静态区，修改 <code class="inline-code">p[0]</code> 是未定义行为；要可改需写 <code class="inline-code">char s[] = "hi";</code>。'
+    ],
+    tip: '判断指针与数组，最常用的两把尺子：能否 ++、sizeof 是多少。'
+  },
+  {
+    id: 'c-mem', section: 'c', type: 'knowledge', title: '动态内存管理：四类函数与常见错误',
+    summary: 'malloc / calloc / realloc / free 的语义差异，以及悬空指针、泄漏与越界。',
+    tags: ['堆内存', 'malloc', '调试'],
+    points: [
+      '<b>malloc(n)</b> 分配 n 字节且不初始化；<b>calloc(n, size)</b> 分配并清零，适合数组。',
+      '<b>realloc(p, n)</b> 可能原地扩容，也可能搬到新地址；原指针在成功后失效，失败时仍需自行 free。',
+      '<b>free(p)</b> 后 p 成为悬空指针，应立即置 NULL；对非堆地址或重复 free 属于未定义行为。',
+      '<b>三类高频事故</b>：内存泄漏（忘记 free）、堆越界写（破坏元数据）、使用已释放内存（use-after-free）。'
+    ],
+    tip: '用 Valgrind、AddressSanitizer（<code class="inline-code">-fsanitize=address</code>）可以快速定位越界和释放后使用。'
+  },
+  {
+    id: 'c-ub', section: 'c', type: 'knowledge', title: '未定义行为（UB）与序列点',
+    summary: '编译器对 UB 不做任何保证，别依赖「在我机器上能跑」的写法。',
+    tags: ['标准', '未定义行为'],
+    points: [
+      '<b>典型 UB</b>：有符号整数溢出、数组越界、除以 0、解引用空指针、修改字符串字面量。',
+      '<b>未指定求值顺序</b>：<code class="inline-code">i = i++;</code>、<code class="inline-code">printf("%d %d", i++, i);</code> 在同一序列点内多次修改或未定义地读取同一对象。',
+      '<b>序列点</b>：语句结束的 <code class="inline-code">;</code>、逻辑运算 <code class="inline-code">&amp;&amp;</code> / <code class="inline-code">||</code>、逗号运算符、函数调用前，之前的副作用必须完成。',
+      '<b>实用建议</b>：把复杂表达式拆成多条语句；开启 <code class="inline-code">-Wall -Wextra -Werror</code> 让编译器尽早告警。'
+    ],
+    tip: 'C 标准中「未指定顺序」和「未定义行为」不同：前者结果二选一，后者整个程序行为都不受约束。'
+  },
+  {
+    id: 'c-storage', section: 'c', type: 'knowledge', title: 'static / extern / const 与链接属性',
+    summary: '分清存储期（生命周期）与链接属性（跨文件可见性）。',
+    tags: ['链接', '作用域'],
+    points: [
+      '<b>文件作用域 static</b>：内部链接，仅限本翻译单元可见，可避免全局符号命名冲突。',
+      '<b>函数内 static</b>：静态存储期（程序结束才释放），但作用域仍限于函数内，且只初始化一次。',
+      '<b>extern</b>：声明而非定义，用于引用其他翻译单元中的全局变量或函数；定义只能有一处。',
+      '<b>const</b>：修饰的对象不可通过此标识符修改；全局 <code class="inline-code">const</code> 在 C 中默认具有外部链接（与 C++ 不同）。'
+    ],
+    tip: '头文件里只放 extern 声明；在其中一个 .c 文件中给出定义，避免多个翻译单元重复定义。'
+  },
+
+  /* ---------------- 微积分 · 代码 ---------------- */
+  {
+    id: 'm-simpson', section: 'm', type: 'code', title: '辛普森法数值积分（C 语言）',
+    summary: '将区间等分为偶数份，用二次抛物线逼近被积函数，精度高于梯形法。',
+    tags: ['数值积分', 'C'],
+    code: `#include <math.h>
+
+double f(double x) { return sin(x) / (1.0 + x * x); }
+
+double simpson(double a, double b, int n) {
+    if (n % 2 != 0) n++;                    // 必须偶数个子区间
+    double h = (b - a) / n;
+    double s = f(a) + f(b);
+    for (int i = 1; i < n; i++) {
+        s += (i % 2 ? 4.0 : 2.0) * f(a + i * h);
+    }
+    return s * h / 3.0;
+}
+/* ∫₀^π f(x) dx ≈ simpson(0, M_PI, 1000)
+   误差量级 O(h⁴)，梯形法为 O(h²) */`,
+    points: ['<b>公式离散</b>：<code class="inline-code">∫ ≈ h/3 · [f(x₀) + 4Σf(奇数点) + 2Σf(偶数点) + f(xₙ)]</code>。', '<b>偶数约束</b>：每两个子区间合成一段抛物线，故 n 必须为偶数。', '<b>误差阶</b>：全局误差 O(h⁴)，函数越光滑加速越明显。'],
+    tip: '被积函数在区间内有奇点或剧烈震荡时，应先分段再分别积分，否则高阶方法也会失真。'
+  },
+  {
+    id: 'm-deriv', section: 'm', type: 'code', title: '中心差分求数值导数（Python）',
+    summary: '用 (f(x+h) − f(x−h)) / (2h) 以 O(h²) 精度近似一阶导数。',
+    tags: ['数值微分', 'Python'],
+    code: `import math
+
+def central_diff(f, x, h=1e-5):
+    return (f(x + h) - f(x - h)) / (2 * h)
+
+def second_diff(f, x, h=1e-4):
+    return (f(x + h) - 2 * f(x) + f(x - h)) / (h * h)
+
+if __name__ == "__main__":
+    print(central_diff(math.sin, 1.0))   # ≈ 0.540302（cos 1）
+    print(second_diff(math.sin, 1.0))    # ≈ -0.841471（-sin 1）`,
+    points: ['<b>截断误差</b>：中心差分 O(h²)，前向差分 (f(x+h)−f(x))/h 仅 O(h)。', '<b>舍入误差</b>：h 太小会让相近浮点数相减放大误差；双精度下 h ≈ 10⁻⁵（一阶）或 10⁻⁴（二阶）较稳妥。', '<b>适用场景</b>：无解析导数或函数仅以采样/黑箱形式给出时。'],
+    tip: '需要更高精度可用五点差分或用自动微分（AD），不要盲目把 h 调到机器精度。'
+  },
+  {
+    id: 'm-newton', section: 'm', type: 'code', title: '牛顿迭代法求方程根',
+    summary: '利用切线迭代 xₙ₊₁ = xₙ − f(xₙ)/f′(xₙ)，二阶收敛。',
+    tags: ['方程求根', '迭代法'],
+    code: `#include <stdio.h>
+#include <math.h>
+
+double f(double x)  { return x * x - 2.0; }   /* 求 √2 */
+double df(double x) { return 2.0 * x; }
+
+int newton(double *x, int max_iter, double eps) {
+    for (int k = 0; k < max_iter; k++) {
+        double d = df(*x);
+        if (fabs(d) < 1e-15) return 0;        /* 导数为零，停止 */
+        double step = f(*x) / d;
+        *x -= step;
+        if (fabs(step) < eps) return k + 1;   /* 收敛 */
+    }
+    return -1;                                /* 未收敛 */
+}`,
+    points: ['<b>收敛条件</b>：初值需靠近真根且 f′(根) ≠ 0；局部二次收敛（误差平方级缩小）。', '<b>停止准则</b>：同时关注 |Δx| 与 |f(x)|，并设最大迭代次数防死循环。', '<b>导数近似</b>：无解析导数时可用割线法，收敛阶约 1.618。'],
+    tip: '若初值选在 f′ 接近 0 的位置，切线可能把迭代推到很远甚至发散，可配合二分法做区间保护。'
+  },
+
+  /* ---------------- 微积分 · 公式 ---------------- */
+  {
+    id: 'm-deriv-formula', section: 'm', type: 'formula', title: '导数定义与基本求导公式',
+    summary: '从差商极限出发，熟记幂、指数、对数与三角函数的导数。',
+    tags: ['导数', '基本公式'],
+    formulaHtml: `<div class="formula-box">
+      <math display="block"><mi>f</mi><mo>′</mo><mo>(</mo><mi>x</mi><mo>)</mo><mo>=</mo><munder><mo>lim</mo><mrow><mi>h</mi><mo>→</mo><mn>0</mn></mrow></munder><mfrac><mrow><mi>f</mi><mo>(</mo><mi>x</mi><mo>+</mo><mi>h</mi><mo>)</mo><mo>−</mo><mi>f</mi><mo>(</mo><mi>x</mi><mo>)</mo></mrow><mi>h</mi></mfrac></math>
+    </div>`,
+    formulaGrid: [
+      { lbl: '幂函数', html: '<math><mo>(</mo><msup><mi>x</mi><mi>n</mi></msup><mo>)</mo><mo>′</mo><mo>=</mo><mi>n</mi><msup><mi>x</mi><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msup></math>' },
+      { lbl: '指数函数', html: '<math><mo>(</mo><msup><mi>e</mi><mi>x</mi></msup><mo>)</mo><mo>′</mo><mo>=</mo><msup><mi>e</mi><mi>x</mi></msup><mo>，</mo><mo>(</mo><msup><mi>a</mi><mi>x</mi></msup><mo>)</mo><mo>′</mo><mo>=</mo><msup><mi>a</mi><mi>x</mi></msup><mo>ln</mo><mi>a</mi></math>' },
+      { lbl: '对数函数', html: '<math><mo>(</mo><mi>ln</mi><mi>x</mi><mo>)</mo><mo>′</mo><mo>=</mo><mfrac><mn>1</mn><mi>x</mi></mfrac><mo>，</mo><mo>(</mo><msub><mi>log</mi><mi>a</mi></msub><mi>x</mi><mo>)</mo><mo>′</mo><mo>=</mo><mfrac><mn>1</mn><mrow><mi>x</mi><mo>ln</mo><mi>a</mi></mrow></mfrac></math>' },
+      { lbl: '三角函数', html: '<math><mo>(</mo><mi>sin</mi><mi>x</mi><mo>)</mo><mo>′</mo><mo>=</mo><mi>cos</mi><mi>x</mi><mo>，</mo><mo>(</mo><mi>cos</mi><mi>x</mi><mo>)</mo><mo>′</mo><mo>=</mo><mo>−</mo><mi>sin</mi><mi>x</mi></math>' },
+      { lbl: '乘积法则', html: '<math><mo>(</mo><mi>uv</mi><mo>)</mo><mo>′</mo><mo>=</mo><msup><mi>u</mi><mo>′</mo></msup><mi>v</mi><mo>+</mo><mi>u</mi><msup><mi>v</mi><mo>′</mo></msup></math>' },
+      { lbl: '商法则', html: '<math><mo>(</mo><mfrac><mi>u</mi><mi>v</mi></mfrac><mo>)</mo><mo>′</mo><mo>=</mo><mfrac><mrow><msup><mi>u</mi><mo>′</mo></msup><mi>v</mi><mo>−</mo><mi>u</mi><msup><mi>v</mi><mo>′</mo></msup></mrow><msup><mi>v</mi><mn>2</mn></msup></mfrac></math>' }
+    ]
+  },
+  {
+    id: 'm-chain', section: 'm', type: 'formula', title: '链式法则与隐函数求导',
+    summary: '复合函数逐层求导相乘；隐函数把 y 视为 x 的函数直接两边求导。',
+    tags: ['复合函数', '链式法则'],
+    formulaHtml: `<div class="formula-box">
+      <math display="block"><mfrac><mrow><mi>d</mi><mi>y</mi></mrow><mrow><mi>d</mi><mi>x</mi></mrow></mfrac><mo>=</mo><mfrac><mrow><mi>d</mi><mi>y</mi></mrow><mrow><mi>d</mi><mi>u</mi></mrow></mfrac><mo>·</mo><mfrac><mrow><mi>d</mi><mi>u</mi></mrow><mrow><mi>d</mi><mi>x</mi></mrow></mfrac><mtext>　，　</mtext><mfrac><mrow><mi>d</mi><mi>y</mi></mrow><mrow><mi>d</mi><mi>x</mi></mrow></mfrac><mo>=</mo><mo>−</mo><mfrac><msub><mi>F</mi><mi>x</mi></msub><msub><mi>F</mi><mi>y</mi></msub></mfrac></math>
+    </div>`,
+    explain: ['<b>多元链式法则</b>：若 z = f(u, v)，u = u(x, y)，v = v(x, y)，则 <code class="inline-code">∂z/∂x = (∂f/∂u)(∂u/∂x) + (∂f/∂v)(∂v/∂x)</code>。', '<b>隐函数存在条件</b>：F(x, y) = 0 且 <code class="inline-code">F_y ≠ 0</code> 时，可在局部把 y 表示为 x 的函数。', '<b>例</b>：<code class="inline-code">y = sin(x²)</code> ⇒ <code class="inline-code">y′ = cos(x²)·2x</code>；<code class="inline-code">x² + y² = 1</code> ⇒ <code class="inline-code">y′ = −x/y</code>。']
+  },
+  {
+    id: 'm-integral', section: 'm', type: 'formula', title: '微积分基本定理与两大积分技巧',
+    summary: '牛顿-莱布尼茨公式连接导数与定积分；换元法与分部积分是核心工具。',
+    tags: ['定积分', '换元', '分部积分'],
+    formulaHtml: `<div class="formula-box">
+      <math display="block"><msubsup><mo>∫</mo><mi>a</mi><mi>b</mi></msubsup><mi>f</mi><mo>(</mo><mi>x</mi><mo>)</mo><mi>d</mi><mi>x</mi><mo>=</mo><mi>F</mi><mo>(</mo><mi>b</mi><mo>)</mo><mo>−</mo><mi>F</mi><mo>(</mo><mi>a</mi><mo>)</mo><mtext>　（</mtext><msup><mi>F</mi><mo>′</mo></msup><mo>=</mo><mi>f</mi><mtext>）</mtext></math>
+    </div>`,
+    formulaGrid: [
+      { lbl: '换元积分', html: '<math><msubsup><mo>∫</mo><mi>a</mi><mi>b</mi></msubsup><mi>f</mi><mo>(</mo><mi>g</mi><mo>(</mo><mi>t</mi><mo>)</mo><mo>)</mo><msup><mi>g</mi><mo>′</mo></msup><mo>(</mo><mi>t</mi><mo>)</mo><mi>d</mi><mi>t</mi><mo>=</mo><msubsup><mo>∫</mo><mrow><mi>g</mi><mo>(</mo><mi>a</mi><mo>)</mo></mrow><mrow><mi>g</mi><mo>(</mo><mi>b</mi><mo>)</mo></mrow></msubsup><mi>f</mi><mo>(</mo><mi>u</mi><mo>)</mo><mi>d</mi><mi>u</mi></math>' },
+      { lbl: '分部积分', html: '<math><msubsup><mo>∫</mo><mi>a</mi><mi>b</mi></msubsup><mi>u</mi><mi>d</mi><mi>v</mi><mo>=</mo><msub><mrow><mo>[</mo><mi>u</mi><mi>v</mi><mo>]</mo></mrow><mi>a</mi></msub><mo>−</mo><msubsup><mo>∫</mo><mi>a</mi><mi>b</mi></msubsup><mi>v</mi><mi>d</mi><mi>u</mi></math>' }
+    ],
+    explain: ['<b>分部选 u 的口诀</b>：反对幂指三（反三角、对数、幂函数、指数、三角），靠前的优先作 u。', '<b>变上限积分</b>：<code class="inline-code">d/dx ∫ₐˣ f(t) dt = f(x)</code>，这是微积分基本定理的微分形式。']
+  },
+  {
+    id: 'm-taylor', section: 'm', type: 'formula', title: '泰勒展开与常用麦克劳林级数',
+    summary: '用多项式在一点附近逼近函数，并给出拉格朗日余项估计误差。',
+    tags: ['泰勒', '级数', '近似'],
+    formulaHtml: `<div class="formula-box">
+      <math display="block"><mi>f</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>=</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>0</mn></mrow><mi>n</mi></munderover><mfrac><mrow><msup><mi>f</mi><mrow><mo>(</mo><mi>k</mi><mo>)</mo></mrow></msup><mo>(</mo><msub><mi>x</mi><mn>0</mn></msub><mo>)</mo></mrow><mrow><mi>k</mi><mo>!</mo></mrow></mfrac><msup><mrow><mo>(</mo><mi>x</mi><mo>−</mo><msub><mi>x</mi><mn>0</mn></msub><mo>)</mo></mrow><mi>k</mi></msup><mo>+</mo><msub><mi>R</mi><mi>n</mi></msub><mo>(</mo><mi>x</mi><mo>)</mo></math>
+    </div>`,
+    formulaGrid: [
+      { lbl: 'eˣ', html: '<math><msup><mi>e</mi><mi>x</mi></msup><mo>=</mo><mn>1</mn><mo>+</mo><mi>x</mi><mo>+</mo><mfrac><msup><mi>x</mi><mn>2</mn></msup><mn>2</mn></mfrac><mo>+</mo><mo>⋯</mo></math>' },
+      { lbl: 'sin x', html: '<math><mi>sin</mi><mi>x</mi><mo>=</mo><mi>x</mi><mo>−</mo><mfrac><msup><mi>x</mi><mn>3</mn></msup><mrow><mn>3</mn><mo>!</mo></mrow></mfrac><mo>+</mo><mfrac><msup><mi>x</mi><mn>5</mn></msup><mrow><mn>5</mn><mo>!</mo></mrow></mfrac><mo>−</mo><mo>⋯</mo></math>' },
+      { lbl: 'cos x', html: '<math><mi>cos</mi><mi>x</mi><mo>=</mo><mn>1</mn><mo>−</mo><mfrac><msup><mi>x</mi><mn>2</mn></msup><mrow><mn>2</mn><mo>!</mo></mrow></mfrac><mo>+</mo><mfrac><msup><mi>x</mi><mn>4</mn></msup><mrow><mn>4</mn><mo>!</mo></mrow></mfrac><mo>−</mo><mo>⋯</mo></math>' },
+      { lbl: 'ln(1+x)（|x|≤1, x≠−1）', html: '<math><mi>ln</mi><mo>(</mo><mn>1</mn><mo>+</mo><mi>x</mi><mo>)</mo><mo>=</mo><mi>x</mi><mo>−</mo><mfrac><msup><mi>x</mi><mn>2</mn></msup><mn>2</mn></mfrac><mo>+</mo><mfrac><msup><mi>x</mi><mn>3</mn></msup><mn>3</mn></mfrac><mo>−</mo><mo>⋯</mo></math>' }
+    ],
+    explain: ['<b>拉格朗日余项</b>：<code class="inline-code">Rₙ(x) = f⁽ⁿ⁺¹⁾(ξ)/(n+1)! · (x−x₀)ⁿ⁺¹</code>，ξ 介于 x₀ 与 x 之间。', '<b>收敛半径</b>：幂级数的收敛区间由比值法或根值法确定，端点需单独检验。']
+  },
+
+  /* ---------------- 微积分 · 知识点 ---------------- */
+  {
+    id: 'm-limit', section: 'm', type: 'knowledge', title: '极限与连续：ε-δ 语言到间断点分类',
+    summary: '连续要求极限存在且等于函数值；间断点按左右极限是否存在分级。',
+    tags: ['极限', '连续', '间断点'],
+    points: [
+      '<b>连续的定义</b>：<code class="inline-code">lim(x→x₀) f(x) = f(x₀)</code>，需同时满足有定义、极限存在、两者相等。',
+      '<b>第一类间断点</b>：左右极限都存在——可去间断点（左右相等但不等于函数值/无定义）、跳跃间断点（左右不等）。',
+      '<b>第二类间断点</b>：至少一侧极限不存在，如无穷间断点 <code class="inline-code">1/x</code>、震荡间断点 <code class="inline-code">sin(1/x)</code>。',
+      '<b>闭区间上连续函数</b>：必有界、必取到最大最小值（最值定理），并满足介值定理与一致连续。'
+    ],
+    tip: '常见等价无穷小（x→0）：sin x ~ x、tan x ~ x、ln(1+x) ~ x、eˣ−1 ~ x、1−cos x ~ x²/2，只能在乘除因子中替换。'
+  },
+  {
+    id: 'm-mvt', section: 'm', type: 'knowledge', title: '三大中值定理与洛必达法则',
+    summary: '罗尔 → 拉格朗日 → 柯西逐层推广，洛必达使用前必须核验条件。',
+    tags: ['中值定理', '洛必达'],
+    points: [
+      '<b>罗尔定理</b>：闭区间连续、开区间可导、端点值相等 ⇒ 存在 ξ 使 f′(ξ)=0。',
+      '<b>拉格朗日中值定理</b>：去掉端点相等条件 ⇒ <code class="inline-code">f(b)−f(a) = f′(ξ)(b−a)</code>。',
+      '<b>柯西中值定理</b>：两函数推广 ⇒ <code class="inline-code">[f(b)−f(a)]/[g(b)−g(a)] = f′(ξ)/g′(ξ)</code>（g′≠0）。',
+      '<b>洛必达法则</b>：仅适用于 0/0 或 ∞/∞ 型未定式，且导函数之比极限存在（或为无穷）；每次使用前先化简、先验证类型。'
+    ],
+    tip: '1^∞、0⁰、∞⁰ 等幂指型未定式先取对数化为 0·∞，再转成 0/0 或 ∞/∞；洛必达连用导致循环时改用泰勒展开。'
+  },
+  {
+    id: 'm-series', section: 'm', type: 'knowledge', title: '无穷级数收敛判别法速查',
+    summary: '先判必要条件，再选比较、比值、根值或交错级数判别法。',
+    tags: ['级数', '收敛'],
+    points: [
+      '<b>必要条件</b>：若 Σaₙ 收敛，则 <code class="inline-code">aₙ → 0</code>；反之不成立（调和级数 Σ1/n 发散）。',
+      '<b>正项级数</b>：比较判别法（与 p 级数 Σ1/nᵖ 比较，p>1 收敛）、比值法（ρ<1 收敛，ρ>1 发散，ρ=1 失效）、根值法。',
+      '<b>交错级数</b>：莱布尼茨判别法——项的绝对值单调递减且趋于 0，则收敛。',
+      '<b>绝对 / 条件收敛</b>：Σ|aₙ| 收敛称绝对收敛；原级数收敛但 Σ|aₙ| 发散称条件收敛（如交错调和级数）。'
+    ],
+    tip: '幂级数在收敛区间内部可逐项求导、逐项积分，收敛半径不变，但端点收敛性需重新检查。'
+  },
+  {
+    id: 'm-multivar', section: 'm', type: 'knowledge', title: '多元微积分：偏导、梯度与条件极值',
+    summary: '可微强于偏导存在；梯度指向函数增长最快的方向。',
+    tags: ['偏导数', '梯度', '拉格朗日乘子'],
+    points: [
+      '<b>可微 ⇏ 偏导连续</b>：偏导存在不一定可微；偏导连续一定可微，这是常用的充分条件。',
+      '<b>梯度</b>：<code class="inline-code">∇f = (∂f/∂x, ∂f/∂y, …)</code>，方向导数 <code class="inline-code">Dᵤf = ∇f · u</code>（u 为单位向量），沿梯度方向增长最快。',
+      '<b>无条件极值</b>：一阶 ∇f = 0，再用 Hessian 矩阵判别（正定极小、负定极大、不定鞍点）。',
+      '<b>条件极值</b>：约束 g = 0 下解 <code class="inline-code">∇f = λ∇g, g = 0</code>（拉格朗日乘子法）。'
+    ],
+    tip: '重积分换序时先画出积分区域 D，写出 X-型或 Y-型不等式，边界复杂时改用极坐标 / 柱坐标 / 球坐标。'
+  },
+
+  /* ---------------- 日语 · 代码 ---------------- */
+  {
+    id: 'j-kana', section: 'j', type: 'code', title: 'Python 判断假名类型与罗马字转换',
+    summary: '利用 Unicode 区块区分平假名 / 片假名，并做基础罗马字映射。',
+    tags: ['Python', '假名', 'Unicode'],
+    code: `ROMAJI = {'あ':'a','い':'i','う':'u','え':'e','お':'o',
+          'か':'ka','き':'ki','く':'ku','け':'ke','こ':'ko',
+          'さ':'sa','し':'shi','す':'su','せ':'se','そ':'so'}
+
+def kana_type(ch):
+    cp = ord(ch)
+    if 0x3040 <= cp <= 0x309F: return '平假名'
+    if 0x30A0 <= cp <= 0x30FF: return '片假名'
+    if 0x4E00 <= cp <= 0x9FFF: return '汉字'
+    return '其他'
+
+def to_romaji(text):
+    return ''.join(ROMAJI.get(ch, ch) for ch in text)
+
+print(kana_type('あ'), to_romaji('あいうかき'))  # 平假名 aiukaki`,
+    points: ['<b>Unicode 区间</b>：平假名 U+3040–U+309F，片假名 U+30A0–U+30FF，CJK 汉字 U+4E00–U+9FFF。', '<b>浊音 / 半浊音</b>：可通过「假名 + ゙(U+3099)」或预制字符（が U+304C）两种形式表示，处理时需 NFC 归一化。', '<b>实用库</b>：生产环境推荐 <code class="inline-code">pykakasi</code> 或 <code class="inline-code">mecab-python3</code> 处理完整转换与分词。'],
+    tip: '日文文本处理先做 unicodedata.normalize("NFC", text)，否则组合浊音可能导致匹配失败。'
+  },
+  {
+    id: 'j-regex', section: 'j', type: 'code', title: '正则提取日文汉字与假名',
+    summary: '从混合文本中统计汉字词、平假名助词与片假名外来语。',
+    tags: ['正则', '文本分析'],
+    code: `import re
+
+text = '昨日、東京で新しいソフトウェアを勉強しました。'
+
+kanji  = re.findall(r'[一-鿿]+', text)      # 连续汉字
+hira   = re.findall(r'[぀-ゟ]+', text)      # 连续平假名
+kata   = re.findall(r'[゠-ヿ]+', text)      # 连续片假名（含长音）
+
+print('汉字:', kanji)                       # ['昨日', '東京', '新', '勉強']
+print('平假名:', hira)                      # ['で', 'を', 'しました']
+print('片假名:', kata)                      # ['ソフトウェア']`,
+    points: ['<b>字符类写法</b>：<code class="inline-code">[\\u4e00-\\u9fff]</code>、<code class="inline-code">[\\u3040-\\u309f]</code>、<code class="inline-code">[\\u30a0-\\u30ff]</code> 比直接写汉字区间更可读。', '<b>长音符号</b>：片假名长音「ー」是 U+30FC，已包含在片假名区间中。', '<b>词边界</b>：日文没有空格分词，正则只能切「连续同类字符」，真正的分词要用 MeCab / SudachiPy。'],
+    tip: '批量清洗时把「゙／゚」组合音标纳入字符类，或使用 <code class="inline-code">re.UNICODE</code> 配合 NFC 归一化。'
+  },
+  {
+    id: 'j-anki', section: 'j', type: 'code', title: '生成 Anki 单词卡 TSV',
+    summary: '把单词、读音、例句整理成可直接导入 Anki 的制表符分隔文件。',
+    tags: ['Anki', '自动化', 'Python'],
+    code: `import csv
+
+cards = [
+    ('約束',   'やくそく',   '約束を守る。 / 遵守约定。'),
+    ('集中',   'しゅうちゅう', '試合に集中する。 / 专注比赛。'),
+    ('慣れる', 'なれる',     '日本語に慣れました。 / 习惯日语了。'),
+]
+
+with open('anki_jp.tsv', 'w', encoding='utf-8', newline='') as f:
+    w = csv.writer(f, delimiter='\\t', quoting=csv.QUOTE_MINIMAL)
+    for word, reading, example in cards:
+        w.writerow([word, f'{word}[{reading}]', example])
+
+# Anki 导入时：字段分隔符选 Tab，字段名对应 正面 / 读音 / 例句`,
+    points: ['<b>编码</b>：统一使用 UTF-8（可加 BOM 便于 Excel 打开），避免 Windows 下乱码。', '<b>读音标注</b>：假名注音可用 <code class="inline-code">漢字[かんじ]</code> 的 Anki /ruby 语法，或单独设为字段。', '<b>例句优先</b>：带语境的卡片比孤立单词记忆效果好，可再补一张「例句挖空」卡。'],
+    tip: 'TSV 中若内容含制表符或换行，务必交给 csv.writer 处理转义，不要手动拼字符串。'
+  },
+
+  /* ---------------- 日语 · 公式（句型公式） ---------------- */
+  {
+    id: 'j-conj', section: 'j', type: 'formula', title: '动词变形公式总表',
+    summary: 'ます形、て形、た形、ない形、ば形由词典形按规则推导。',
+    tags: ['动词变形', '语法公式'],
+    patternList: [
+      { title: 'ます形（礼貌形）', formula: '五段：う段 → い段 + ます　｜　一段：去「る」+ ます', example: '書く → <em>書きます</em>　／　食べる → <em>食べます</em>' },
+      { title: 'て形 / た形（音便）', formula: 'い・き → って/った　｜　み・び・に → んで/んだ　｜　し → して/した　｜　う・つ・る → って/った', example: '買う → <em>買って / 買った</em>　｜　読む → <em>読んで / 読んだ</em>' },
+      { title: 'ない形（否定）', formula: '五段：う段 → あ段 + ない　｜　一段：去「る」+ ない　｜　する→しない，来る→こない', example: '書く → <em>書かない</em>　／　見る → <em>見ない</em>' },
+      { title: 'ば形（假定）', formula: '五段：う段 → え段 + ば　｜　一段：去「る」+ れば　｜　いい → よければ', example: '書く → <em>書けば</em>　／　食べる → <em>食べれば</em>' }
+    ],
+    tip: '特例要单独记：行く → って/った（非「いって」），する → して/した，来る → きて/きた。'
+  },
+  {
+    id: 'j-cond', section: 'j', type: 'formula', title: '四个条件句型公式对比',
+    summary: 'と / ば / たら / なら 在必然性、时序与后件限制上的差别。',
+    tags: ['条件句', '语法公式'],
+    patternList: [
+      { title: 'と：必然结果 / 机械操作', formula: '辞书形 + と ＋ 后件（不能用意志、请求、命令）', example: '春になる<em>と</em>、花が咲く。／ このボタンを押す<em>と</em>、ドアが開く。' },
+      { title: 'ば：假定条件', formula: 'ば形 ＋ 后件（后件可含意志、请求；描述客观条件）', example: '安く<em>ば</em>買います。／ 雨が降ら<em>ば</em>行きましょう。' },
+      { title: 'たら：最万能的「如果…之后」', formula: 'た形 + ら ＋ 后件（既成、假定皆可，后件自由）', example: '駅に着い<em>たら</em>電話してください。／ お金があっ<em>たら</em>旅行したい。' },
+      { title: 'なら：承接话题 / 建议', formula: '名词/普通形 + なら ＋ 后件（「既然是…的话」）', example: '日本へ行く<em>なら</em>、京都がいいですよ。' }
+    ],
+    tip: '后件是「命令 / 劝诱 / 意志」时不能用「と」；强调「做完 A 再做 B」的先后关系优先用「たら」。'
+  },
+  {
+    id: 'j-give', section: 'j', type: 'formula', title: '授受动词方向公式',
+    summary: '以「我」为视点，判断授予与接受的恩惠方向。',
+    tags: ['授受', '敬语', '语法公式'],
+    patternList: [
+      { title: '我 → 别人（给出去）', formula: '〜てあげる（一般）／ 〜て差し上げる（谦让）', example: '友達に本を貸し<em>てあげた</em>。／ 先生にお荷物を持ち<em>て差し上げた</em>。' },
+      { title: '别人 → 我（为我做）', formula: '〜てくれる（一般）／ 〜てくださる（尊敬）', example: '友達が手伝っ<em>てくれた</em>。／ 先生が説明し<em>てくださった</em>。' },
+      { title: '我 ← 别人（请别人做）', formula: '〜てもらう（一般）／ 〜ていただく（谦让）', example: '友達に訳し<em>てもらった</em>。／ 先生に直し<em>ていただいた</em>。' }
+    ],
+    tip: '「あげる」带施恩语气，对长辈或上级直接使用「てあげる」不礼貌，应改用「て差し上げる」等谦让表达。'
+  },
+  {
+    id: 'j-keigo', section: 'j', type: 'formula', title: '敬语三大转换公式',
+    summary: '尊敬语抬高对方，谦让语压低自己，丁寧语礼貌陈述。',
+    tags: ['敬语', '商务日语'],
+    patternList: [
+      { title: '尊敬语（对方动作）', formula: 'お／ご + 动词连用形 + になる　｜　特殊：言う→おっしゃる、行く→いらっしゃる、見る→ご覧になる', example: '社長がお召し<em>になる</em>。／ 先生が<em>いらっしゃる</em>。' },
+      { title: '谦让语（自己动作）', formula: 'お／ご + 动词连用形 + する　｜　特殊：言う→申す、行く→参る、見る→拝見する、もらう→いただく', example: 'お持ち<em>します</em>。／ 資料を<em>拝見しました</em>。' },
+      { title: '丁寧语（礼貌叙述）', formula: 'ます／です 形；「〜ございます」更郑重', example: '待って<em>おります</em>。／ ありがとう<em>ございます</em>。' }
+    ],
+    tip: '「お〜する」只用于自己的动作（谦让），说对方「お待ちします」是典型误用；双重敬语如「おいらっしゃる」也要避免。'
+  },
+
+  /* ---------------- 日语 · 知识点 ---------------- */
+  {
+    id: 'j-kana-basic', section: 'j', type: 'knowledge', title: '五十音、浊音、拗音与音拍',
+    summary: '日语是音拍（モーラ）语言，长音、促音、拗音各占一拍。',
+    tags: ['入门', '五十音', '发音'],
+    points: [
+      '<b>五行十行</b>：あ行～わ行共 46 个基本假名，按「あいうえお」五段排列；「を」只作助词，「ん」独立成拍。',
+      '<b>浊音与半浊音</b>：か/さ/た/は行加两点（が/ざ/だ/ば），は行加圈（ぱ）；「ふ」的浊音是「ぶ」、半浊音是「ぷ」。',
+      '<b>拗音</b>：い段 + 小「ゃ・ゅ・ょ」合成一拍，如 きゃ / しゅ / ちょ；「じゃ」「びょ」同理。',
+      '<b>长音与促音</b>：长音「ー」（或假名延长）占两拍；促音「っ」本身占一拍且不发音，只做停顿，如 あっと（2+1+1 拍）。'
+    ],
+    tip: '日语单词重音多为「高低型」而非英语的强弱重音，建议用「お／こ／と」等最小对立对练耳。'
+  },
+  {
+    id: 'j-particles', section: 'j', type: 'knowledge', title: '核心助词 は / が / を / に / で / へ',
+    summary: 'は标话题，が标主语；に指向落点，で标示动作发生的场所或手段。',
+    tags: ['助词', '基础语法'],
+    points: [
+      '<b>は vs が</b>：は = 已知信息／话题（「私は学生です」）；が = 新信息／焦点、疑问词主语（「誰が来ましたか」）。',
+      '<b>を vs に</b>：を 标动作直接宾语（「本を読む」）；に 标动作的目标、到达点、时间点（「学校に行く」「3時に会う」）。',
+      '<b>で vs に</b>：で = 动作发生的场所／手段／材料（「図書館で勉強する」「電車で行く」）；に = 存在或移动的目的地（「図書館にいる」）。',
+      '<b>へ vs に</b>：へ 强调移动方向（「日本へ行く」），に 强调到达点；「へ」读作え。'
+    ],
+    tip: '「は」读作わ，「へ」读作え，「を」读作お——三个助词的读音与写法不同，是入门必记点。'
+  },
+  {
+    id: 'j-kanji', section: 'j', type: 'knowledge', title: '汉字音读与训读的记忆策略',
+    summary: '音读源于中文古音，训读是日语固有词；复合词多读法有规律可循。',
+    tags: ['汉字', '词汇'],
+    points: [
+      '<b>音读</b>：多见于汉语词／复合词，如 学校（がっこう）、電車（でんしゃ）；分吴音、汉音、唐音。',
+      '<b>训读</b>：多见于和语单词或单独使用，如 山（やま）、飲む（のむ）、書く（かく）。',
+      '<b>熟字训</b>：整体赋予日语固有读法，如 今日（きょう）、明日（あした）、大人（おとな）。',
+      '<b>记忆策略</b>：按「音读词组」成串背（例：生 → 先生・生活・生産・生物），配合例句比孤立背单字牢固。'
+    ],
+    tip: '同一汉字可能同时有音读和训读（「人」：じん / ひと），查词时用「人名用汉字表」「常用汉字表」辅助判断。'
+  },
+  {
+    id: 'j-politeness', section: 'j', type: 'knowledge', title: '简体与敬体的使用场景',
+    summary: '语体切换取决于关系亲疏与场合，混用会显得失礼或疏离。',
+    tags: ['语体', '敬语', '文化'],
+    points: [
+      '<b>です・ます体</b>：默认礼貌体，用于陌生人、同事、老师、商务与公开场合。',
+      '<b>だ体／普通体</b>：用于朋友、家人、同龄亲密者，以及日记、论文、书籍等书面语（论文常用「である体」）。',
+      '<b>常体混用风险</b>：对不熟的人突然用简体容易被视为失礼；反过来对亲近的人过度用敬语会拉开距离。',
+      '<b>内侧 / 外侧意识</b>：向公司外部人提及自己公司成员时，不加「さん／様」，直接称职务（「田中部長」→ 对外说「田中」）。'
+    ],
+    tip: '拿不准时先用「です・ます」最安全；商务邮件再叠加谦让语（「拝見いたしました」「ご連絡いたします」）。'
+  }
+];
+
+/* ===================== 状态与渲染 ===================== */
+const state = { section: 'all', type: 'all', query: '', sort: 'default' };
+let mastered = new Set();
+try { mastered = new Set(JSON.parse(localStorage.getItem('study_notes_mastered') || '[]')); } catch (e) {}
+
+const $ = (id) => document.getElementById(id);
+const escapeHtml = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+function highlight(code) {
+  const src = escapeHtml(code);
+  const re = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/|#(?!include\b)[^\n]*)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(#include\b|\b(?:typedef|struct|return|if|else|while|for|do|int|char|void|double|float|size_t|unsigned|const|static|NULL|sizeof|import|with|as|in|def|from|print|None|True|False|break|continue)\b)|\b(0x[0-9a-fA-F]+|\d+(?:\.\d+)?(?:e[+-]?\d+)?)\b|([A-Za-z_]\w*)(?=\s*\()/g;
+  return src.replace(re, (m, com, str, kw, num, fn) => {
+    if (com) return `<span class="tok-com">${com}</span>`;
+    if (str) return `<span class="tok-str">${str}</span>`;
+    if (num) return `<span class="tok-num">${num}</span>`;
+    if (fn) return `<span class="tok-fn">${fn}</span>`;
+    return `<span class="tok-key">${m}</span>`;
+  });
+}
+
+function countBy(fn) { return NOTES.filter(fn).length; }
+
+function renderNav() {
+  const accent = SECTIONS[state.section].color;
+  $('sectionNav').innerHTML = Object.keys(SECTIONS).map(key => {
+    const s = SECTIONS[key];
+    const active = state.section === key;
+    const n = key === 'all' ? NOTES.length : countBy(x => x.section === key);
+    let html = `<button class="nav-item ${active ? 'active' : ''}" data-section="${key}" style="--accent:${s.color}">
+      <span class="nav-dot" style="background:${s.color}"></span><span>${s.name}</span><span class="nav-count">${n}</span>
+    </button>`;
+    if (active && key !== 'all') {
+      html += `<div class="subnav" style="--accent:${s.color}">` + Object.keys(TYPES).map(t => {
+        const c = countBy(x => x.section === key && x.type === t);
+        return `<button data-type="${t}" class="${state.type === t ? 'active' : ''}"><span class="bar"></span>${TYPES[t]}<span class="n">${c}</span></button>`;
+      }).join('') + '</div>';
+    }
+    return html;
+  }).join('');
+  $('sectionNav').querySelectorAll('[data-section]').forEach(b => b.onclick = () => { state.section = b.dataset.section; state.type = 'all'; render(); });
+  $('sectionNav').querySelectorAll('[data-type]').forEach(b => b.onclick = () => { state.type = state.type === b.dataset.type ? 'all' : b.dataset.type; render(); });
+}
+
+function renderHeader() {
+  const s = SECTIONS[state.section];
+  document.documentElement.style.setProperty('--accent', s.color);
+  const label = state.type === 'all' ? '全部' : TYPES[state.type];
+  $('crumb').textContent = '学习笔记 / ' + (state.section === 'all' ? '全部板块' : s.name) + ' / ' + label;
+  $('heroTitle').textContent = state.section === 'all' ? '全部笔记' : s.name;
+  $('heroDesc').textContent = s.desc;
+  $('typeTabs').innerHTML = ['all', ...Object.keys(TYPES)].map(t => {
+    const c = NOTES.filter(n => (state.section === 'all' || n.section === state.section) && (t === 'all' || n.type === t)).length;
+    return `<button class="tab ${state.type === t ? 'active' : ''}" data-tab="${t}">${t === 'all' ? '全部' : TYPES[t]} <span style="opacity:.65;font-size:11px">${c}</span></button>`;
+  }).join('');
+  $('typeTabs').querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { state.type = b.dataset.tab; render(); });
+}
+
+function noteBody(n) {
+  if (n.type === 'code') {
+    return `<div class="code-block">
+        <div class="code-bar"><span>${n.lang || 'C'}</span><button class="copy-btn" data-copy="${n.id}">复制代码</button></div>
+        <pre><code>${highlight(n.code)}</code></pre>
+      </div>
+      <ul class="points" style="margin-top:14px">${n.points.map(p => `<li>${p}</li>`).join('')}</ul>`;
+  }
+  if (n.type === 'formula') {
+    let main = '';
+    if (n.formulaHtml) main += n.formulaHtml;
+    if (n.formulaGrid) main += `<div class="formula-grid">${n.formulaGrid.map(g => `<div class="formula-cell"><div class="lbl">${g.lbl}</div>${g.html}</div>`).join('')}</div>`;
+    if (n.patternList) main += n.patternList.map(p => `<div class="pattern"><div class="pattern-title">${p.title}</div><div class="pattern-formula">${p.formula}</div><div class="pattern-example">${p.example}</div></div>`).join('');
+    if (n.explain) main += `<ul class="points formula-explain">${n.explain.map(p => `<li>${p}</li>`).join('')}</ul>`;
+    return main;
+  }
+  return `<ul class="points">${n.points.map(p => `<li>${p}</li>`).join('')}</ul>`;
+}
+
+function renderCards() {
+  const q = state.query.trim().toLowerCase();
+  let list = NOTES.filter(n => {
+    if (state.section !== 'all' && n.section !== state.section) return false;
+    if (state.type !== 'all' && n.type !== state.type) return false;
+    if (!q) return true;
+    const hay = [n.title, n.summary, n.tags.join(' '), n.code || '', n.points ? n.points.join(' ') : '', n.explain ? n.explain.join(' ') : '', n.formulaGrid ? n.formulaGrid.map(g => g.lbl).join(' ') : '', n.patternList ? n.patternList.map(p => p.title + p.formula + p.example).join(' ') : ''].join(' ').toLowerCase();
+    return hay.includes(q);
+  });
+  if (state.sort === 'unlearned') list = list.slice().sort((a, b) => Number(mastered.has(a.id)) - Number(mastered.has(b.id)));
+  $('heroStat').textContent = `${list.length} 条笔记 · 共 ${NOTES.length} 条`;
+  $('cards').innerHTML = list.length ? list.map(n => {
+    const done = mastered.has(n.id);
+    return `<article class="card ${done ? 'done' : ''}" id="note-${n.id}">
+      <div class="card-head">
+        <span class="type-badge type-${n.type}">${TYPES[n.type]}</span>
+        <div style="min-width:0"><h2 class="card-title">${n.title}</h2><p class="card-summary">${n.summary}</p></div>
+        <button class="master-btn ${done ? 'on' : ''}" data-master="${n.id}" title="标记掌握状态">${done ? '✓ 已掌握' : '○ 标记掌握'}</button>
+      </div>
+      <div class="tags">${n.tags.map(t => `<span class="tag"># ${t}</span>`).join('')}</div>
+      <div class="card-body">${noteBody(n)}</div>
+      ${n.tip ? `<div class="note-tip"><b>提示：</b>${n.tip}</div>` : ''}
+    </article>`;
+  }).join('') : `<div class="empty"><h3>没有找到匹配的笔记</h3><div>换个关键词，或清空筛选条件试试。</div></div>`;
+
+  $('cards').querySelectorAll('[data-master]').forEach(b => b.onclick = () => {
+    const id = b.dataset.master;
+    if (mastered.has(id)) mastered.delete(id); else mastered.add(id);
+    localStorage.setItem('study_notes_mastered', JSON.stringify([...mastered]));
+    render();
+  });
+  $('cards').querySelectorAll('[data-copy]').forEach(b => b.onclick = async () => {
+    const n = NOTES.find(x => x.id === b.dataset.copy);
+    try {
+      await navigator.clipboard.writeText(n.code);
+      b.textContent = '已复制 ✓';
+      setTimeout(() => b.textContent = '复制代码', 1600);
+    } catch (e) {
+      b.textContent = '复制失败';
+      setTimeout(() => b.textContent = '复制代码', 1600);
+    }
+  });
+}
+
+function renderProgress() {
+  const total = NOTES.length, done = NOTES.filter(n => mastered.has(n.id)).length;
+  $('progressText').textContent = `${done} / ${total}`;
+  $('progressFill').style.width = (done / total * 100) + '%';
+}
+
+function render() { renderNav(); renderHeader(); renderCards(); renderProgress(); }
+
+/* 事件绑定 */
+$('search').addEventListener('input', e => { state.query = e.target.value; renderCards(); });
+$('sortSelect').addEventListener('change', e => { state.sort = e.target.value; renderCards(); });
+$('themeBtn').addEventListener('click', () => {
+  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = next;
+  localStorage.setItem('study_notes_theme', next);
+});
+document.addEventListener('keydown', e => {
+  if (e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') { e.preventDefault(); $('search').focus(); }
+  if (e.key === 'Escape' && document.activeElement === $('search')) { $('search').value = ''; state.query = ''; renderCards(); $('search').blur(); }
+});
+window.addEventListener('scroll', () => $('toTop').classList.toggle('show', window.scrollY > 400));
+$('toTop').onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+
+if (localStorage.getItem('study_notes_theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+render();
+</script>
+</body>
+</html>
